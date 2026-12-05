@@ -23,6 +23,9 @@ class TranslateViewModel(
 
     private var busy = false // защита от параллельных распознаваний
 
+    // Кэш переводов: один и тот же текст не переводится и не «мигает» заново
+    private val translationCache = mutableMapOf<String, String>()
+
     fun onFps(fps: Int) = _state.update { it.copy(fps = fps) }
 
     /** Кадр от FrameAnalyzer. release() нужно вызвать при любом исходе. */
@@ -34,15 +37,21 @@ class TranslateViewModel(
             try {
                 val blocks = recognizer.recognize(image, width, height)
                 val translated = blocks.map {
-                    TranslatedBlock(it, translator.translate(it.original, s.source, s.target))
+                    val tr = translationCache.getOrPut(it.original) {
+                        translator.translate(it.original, s.source, s.target)
+                    }
+                    TranslatedBlock(it, tr)
+                }
+                // OCR на миг потерял текст — не стираем предыдущий результат,
+                // чтобы перевод не мигал при дрожании камеры
+                if (translated.isEmpty() && s.blocks.isNotEmpty()) {
+                    return@launch
                 }
                 _state.update {
                     it.copy(
                         blocks = translated,
-                        status = when {
-                            translated.isEmpty() -> "Наведите камеру на текст"
-                            else -> "Найдено фраз: ${translated.size}"
-                        }
+                        status = if (translated.isEmpty()) "Наведите камеру на текст"
+                                 else "Найдено фраз: ${translated.size}"
                     )
                 }
             } catch (e: Exception) {
@@ -57,8 +66,13 @@ class TranslateViewModel(
 
     fun toggleRun() = _state.update { it.copy(isRunning = !it.isRunning) }
     fun toggleFlash() = _state.update { it.copy(isFlashOn = !it.isFlashOn) }
-    fun swapLanguages() = _state.update {
-        it.copy(source = it.target, target = it.source, blocks = emptyList())
+
+    fun swapLanguages() {
+        translationCache.clear() // переводы старой пары языков больше не нужны
+        _state.update {
+            it.copy(source = it.target, target = it.source, blocks = emptyList())
+        }
     }
+
     fun select(id: Int?) = _state.update { it.copy(selectedId = id) }
 }
