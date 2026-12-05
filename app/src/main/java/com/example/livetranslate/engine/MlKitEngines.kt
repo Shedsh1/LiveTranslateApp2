@@ -18,7 +18,7 @@ import kotlin.coroutines.resumeWithException
 
 /**
  * НАСТОЯЩИЙ OCR — ML Kit Text Recognition (на устройстве, бесплатно, офлайн).
- * Распознаёт латинский текст (английский и др.) прямо на телефоне.
+ * Распознаём ПО СТРОКАМ: рамки точнее, перевод не «прыгает» между блоками.
  */
 class MlKitTextRecognizer {
     private val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -33,25 +33,34 @@ class MlKitTextRecognizer {
                 .addOnSuccessListener { result ->
                     val w = displayWidth.coerceAtLeast(1).toFloat()
                     val h = displayHeight.coerceAtLeast(1).toFloat()
-                    val blocks = result.textBlocks.mapIndexedNotNull { i, block ->
-                        val box: AndroidRect = block.boundingBox ?: return@mapIndexedNotNull null
-                        TextBlock(
-                            id = i,
-                            original = block.text.trim(),
-                            bounds = Rect(box.left / w, box.top / h, box.right / w, box.bottom / h),
-                            confidence = 1f
-                        )
-                    }.filter { it.original.isNotBlank() }
+                    val blocks = result.textBlocks
+                        .flatMap { it.lines }
+                        .mapIndexedNotNull { i, line ->
+                            val box: AndroidRect = line.boundingBox
+                                ?: return@mapIndexedNotNull null
+                            TextBlock(
+                                id = i,
+                                original = line.text.trim(),
+                                bounds = Rect(
+                                    box.left / w, box.top / h,
+                                    box.right / w, box.bottom / h
+                                ),
+                                confidence = 1f
+                            )
+                        }
+                        .filter { it.original.length >= 2 }
                     if (cont.isActive) cont.resume(blocks)
                 }
-                .addOnFailureListener { e -> if (cont.isActive) cont.resumeWithException(e) }
+                .addOnFailureListener { e ->
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
         }
 }
 
 /**
  * НАСТОЯЩИЙ ПЕРЕВОД — ML Kit Translate (на устройстве, офлайн).
- * Модель EN<->RU (~30 МБ) скачивается один раз при первом переводе,
- * дальше интернет не нужен. Переводы кэшируются в LruCache.
+ * Модель EN<->RU (~30 МБ) скачивается один раз при первом переводе.
+ * Переводы кэшируются в LruCache, клиенты — по паре языков.
  */
 class MlKitTranslator : Translator {
     private val clients = mutableMapOf<String, MlKitTranslatorClient>()
