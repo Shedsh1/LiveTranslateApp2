@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicLong
  * @param onImage кадр для распознавания + размеры после поворота + release()
  */
 class FrameAnalyzer(
-    private val intervalMs: Long = 700L,
+    private val intervalMs: Long = 450L,
     private val onFps: (Int) -> Unit,
     private val onImage: (image: InputImage, width: Int, height: Int, release: () -> Unit) -> Unit
 ) : ImageAnalysis.Analyzer {
@@ -37,7 +37,7 @@ class FrameAnalyzer(
         if (!enabled || now - lastRun.get() < intervalMs) { image.close(); return }
 
         val hash = lumaHash(image)
-        if (kotlin.math.abs(hash - lastHash) < 3) { image.close(); return }
+        if (kotlin.math.abs(hash - lastHash) < 2) { image.close(); return }
         lastHash = hash; lastRun.set(now)
 
         val mediaImage = image.image
