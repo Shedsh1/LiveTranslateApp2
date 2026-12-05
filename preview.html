@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Translate — новый светлый дизайн</title>
+<style>
+*{box-sizing:border-box;font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif}
+body{margin:0;background:#eef3f1;background-image:radial-gradient(700px 420px at 15% 0%,rgba(20,184,166,.14),transparent 60%),radial-gradient(700px 420px at 90% 100%,rgba(56,189,248,.12),transparent 60%);display:flex;gap:30px;flex-wrap:wrap;justify-content:center;align-items:flex-start;padding:38px 16px;color:#182230;min-height:100vh}
+.phone{width:362px;background:#fff;border-radius:46px;padding:13px;box-shadow:0 24px 70px rgba(24,34,48,.16),0 2px 8px rgba(24,34,48,.06);border:1px solid #dde8e4}
+.screen{background:#f2f7f5;border-radius:36px;overflow:hidden;padding:16px 16px 20px}
+.top{display:flex;align-items:center;gap:10px}
+.gear{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #d5e6e1;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;box-shadow:0 2px 8px rgba(24,34,48,.06)}
+.appname{font-weight:700;font-size:16.5px;letter-spacing:-.2px}
+.theme-emoji{margin-left:auto;font-size:19px;background:#fff;border:1px solid #d5e6e1;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.statusrow{display:flex;align-items:center;margin:16px 2px 10px}
+.status{flex:1;color:#0f766e;font-size:12.5px;font-weight:500}
+.fps{background:#fff;border:1px solid #d5e6e1;border-radius:999px;padding:6px 11px;font-size:12px;color:#182230;box-shadow:0 1px 4px rgba(24,34,48,.05)}
+.langs{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.lang{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;background:#fff;border:1px solid #d5e6e1;border-radius:16px;padding:12px;font-weight:600;font-size:14px;box-shadow:0 1px 4px rgba(24,34,48,.04)}
+.swap{color:#0f766e;font-size:21px}
+.cam{position:relative;height:382px;border-radius:30px;overflow:hidden;border:1px solid #d5e6e1;background:linear-gradient(160deg,#b8cfd8 0%,#7fa3b5 48%,#55788e 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sign{position:absolute;background:rgba(24,34,48,.45);color:#eef6ff;border-radius:9px;padding:8px 12px;font-weight:600;letter-spacing:.8px;font-size:13px}
+.frame{position:absolute;border:2px solid #14b8a6;background:rgba(255,255,255,.96);color:#182230;border-radius:14px;padding:8px 12px;font-weight:600;font-size:14.5px;box-shadow:0 8px 22px rgba(24,34,48,.18)}
+.controls{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px}
+.btn{width:50px;height:50px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;box-shadow:0 6px 16px rgba(24,34,48,.18)}
+.btn.main{width:58px;height:58px;background:#14b8a6;color:#fff}
+.card{background:#fff;border:1px solid #dfeae6;border-radius:20px;padding:13px 16px;margin-top:10px;box-shadow:0 2px 10px rgba(24,34,48,.05)}
+.orig{font-size:12.5px;color:#6b7a90}.tr{font-size:16.5px;font-weight:600;margin-top:3px}.tr span{float:right;color:#0f766e}
+.nav{display:flex;background:#fff;border-top:1px solid #e3ede9;margin:16px -16px -20px;padding:10px 6px 14px}
+.nav div{flex:1;text-align:center;font-size:10.5px;color:#6b7a90}
+.nav div.on{color:#0f766e;font-weight:600}
+.nav b{display:flex;height:26px;align-items:center;justify-content:center;font-size:19px;margin-bottom:3px;line-height:1;font-weight:400}
+.widget{background:#fff;border:1.5px solid #14b8a6;border-radius:26px;padding:15px;margin-top:20px;box-shadow:0 4px 16px rgba(24,34,48,.06)}
+.widget h3{margin:0 0 3px;font-size:15px;letter-spacing:-.2px}.widget p{margin:0 0 11px;color:#0f766e;font-size:12px}
+.wrow{display:flex;gap:8px}.wbtn{flex:1;background:#e4f0ec;border-radius:16px;text-align:center;padding:10px 4px;font-size:12px}
+.themes{margin-top:20px}.themes h3{font-size:12.5px;color:#0f766e;margin:0 0 4px;font-weight:600}
+.trow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dfeae6;border-radius:20px;padding:11px 14px;margin-top:8px;box-shadow:0 2px 8px rgba(24,34,48,.04)}
+.trow.sel{border:2px solid #14b8a6}
+.temoji{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+.tname{flex:1;font-weight:600;font-size:15px}.tbars{display:flex;gap:5px;margin-top:6px}.tbars i{width:32px;height:8px;border-radius:99px;display:block}
+.check{width:28px;height:28px;border-radius:50%;background:#14b8a6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.note{max-width:344px;background:#fff;border:1px solid #dde8e4;border-radius:24px;padding:24px;box-shadow:0 10px 34px rgba(24,34,48,.08)}
+.note h2{margin:0 0 6px;font-size:20px;letter-spacing:-.3px}
+.note .lead{color:#6b7a90;line-height:1.55;font-size:14.5px;margin:0 0 12px}
+.note li{margin:9px 0;line-height:1.5;color:#3d4b61;font-size:14.5px}.note b{color:#182230}
+code{background:#eef3f1;padding:2px 6px;border-radius:6px;font-size:13px;color:#0f766e}
+</style></head><body>
+<div class="phone"><div class="screen">
+  <div class="top"><div class="gear">⚙</div><div class="appname">Live Translate</div><div class="theme-emoji">🌿</div></div>
+  <div class="statusrow"><div class="status">Наведите камеру на текст</div><div class="fps">⚡ 24 fps</div></div>
+  <div class="langs"><div class="lang">🇬🇧 English</div><div class="swap">⇄</div><div class="lang">🇷🇺 Русский</div></div>
+  <div class="cam">
+    <div class="sign" style="top:40px;left:26px">WELCOME TO LONDON</div>
+    <div class="frame" style="top:30px;left:18px">Добро пожаловать в Лондон</div>
+    <div class="sign" style="top:156px;left:40px">OPEN 24 HOURS</div>
+    <div class="frame" style="top:146px;left:32px">Открыто 24 часа</div>
+    <div class="sign" style="top:252px;right:36px">EXIT →</div>
+    <div class="frame" style="top:242px;right:28px">Выход →</div>
+    <div class="controls"><div class="btn">🔦</div><div class="btn main">⏸</div><div class="btn">📷</div></div>
+  </div>
+  <div class="card"><div class="orig">Welcome to London</div><div class="tr">Добро пожаловать в Лондон <span>⧉</span></div></div>
+  <div class="card"><div class="orig">Open 24 hours</div><div class="tr">Открыто 24 часа <span>⧉</span></div></div>
+  <div class="themes"><h3>Настройки ⚙ · цвет оформления</h3>
+    <div class="trow sel"><div class="temoji" style="background:#e4f0ec;border:1px solid #14b8a6">🌿</div><div class="tname">Свежая мята<div class="tbars"><i style="background:#115e59"></i><i style="background:#14b8a6"></i><i style="background:#5eead4"></i></div></div><div class="check">✓</div></div>
+    <div class="trow"><div class="temoji" style="background:#e2eef9;border:1px solid #38bdf8">☁️</div><div class="tname">Небо<div class="tbars"><i style="background:#075985"></i><i style="background:#38bdf8"></i><i style="background:#7dd3fc"></i></div></div></div>
+    <div class="trow"><div class="temoji" style="background:#ece7f9;border:1px solid #a78bfa">🪻</div><div class="tname">Лаванда<div class="tbars"><i style="background:#5b21b6"></i><i style="background:#a78bfa"></i><i style="background:#c4b5fd"></i></div></div></div>
+    <div class="trow"><div class="temoji" style="background:#fbeadd;border:1px solid #fb923c">🍑</div><div class="tname">Персик<div class="tbars"><i style="background:#9a3412"></i><i style="background:#fb923c"></i><i style="background:#fdba74"></i></div></div></div>
+    <div class="trow"><div class="temoji" style="background:#fbe4e9;border:1px solid #fb7185">🌸</div><div class="tname">Роза<div class="tbars"><i style="background:#9f1239"></i><i style="background:#fb7185"></i><i style="background:#fda4af"></i></div></div></div>
+    <div class="trow"><div class="temoji" style="background:#f5eed3;border:1px solid #eab308">🍋</div><div class="tname">Лимон<div class="tbars"><i style="background:#713f12"></i><i style="background:#eab308"></i><i style="background:#fde047"></i></div></div></div>
+  </div>
+  <div class="widget"><h3>Live Translate</h3><p>EN → RU · перевод в один тап</p><div class="wrow"><div class="wbtn">📷<br>Камера</div><div class="wbtn">🖥<br>Экран</div><div class="wbtn">🖼<br>Фото</div><div class="wbtn">文A<br>Текст</div></div></div>
+  <div class="nav"><div class="on"><b>📷</b>Камера</div><div><b>🖥</b>Экран</div><div><b>🖼</b>Скриншот</div><div><b>文A</b>Переводчик</div></div>
+</div></div>
+<div class="note"><h2>Новый стиль — «свежий и воздушный»</h2>
+<p class="lead">Вместо тёмного неона — светлый спокойный интерфейс, который не утомляет глаза даже при долгом использовании.</p>
+<ul>
+<li><b>Мягкий фон</b> с лёгким оттенком темы, белые карточки и нежные тени вместо свечения</li>
+<li><b>Скругления везде</b>: карточки 20–30 dp, круглые кнопки</li>
+<li><b>Спокойная типографика</b>: обычный регистр вместо КАПСА, щедрый интерлиньяж</li>
+<li><b>6 пастельных тем</b> в настройках ⚙: мята, небо, лаванда, персик, роза, лимон</li>
+<li>Рамки перевода на видео — белые плашки с цветной обводкой в цвет темы</li>
+</ul>
+<p>В проекте стиль задаётся в <code>ui/theme/Palette.kt</code> и <code>Theme.kt</code> — все экраны перекрашиваются из одного места.</p></div>
+</body></html>
