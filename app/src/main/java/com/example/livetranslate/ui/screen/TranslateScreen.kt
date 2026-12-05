@@ -1,6 +1,3 @@
-Дублирую полный код файла **`TranslateScreen.kt`**. Путь: `app → src → main → java → com → example → livetranslate → ui → screen → TranslateScreen.kt` ✏️ → клик в поле кода → `Ctrl+A` → `Delete` (поле полностью пустое!) → вставить этот код → проверить, что `fun TranslateScreen` встречается **1 раз** → **Commit changes**:
-
-```kotlin
 package com.example.livetranslate.ui.screen
 
 import android.Manifest
@@ -354,4 +351,3 @@ private fun CameraPreview(
         }
     )
 }
-```
